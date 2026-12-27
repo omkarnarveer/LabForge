@@ -9,6 +9,8 @@ from pathlib import Path
 
 APP_NAME = "LabForge"
 APP_VERSION = "1.0.0"
+GITHUB_REPO = "omkarnarveer/LabForge"
+GITHUB_RELEASES_URL = f"https://github.com/{GITHUB_REPO}/releases"
 
 
 def is_frozen() -> bool:

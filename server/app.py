@@ -30,6 +30,8 @@ from .config import (
     DEFAULT_HTTP_PORT,
     DRIVERS_DIR,
     EDITION,
+    GITHUB_REPO,
+    GITHUB_RELEASES_URL,
     HOST_IP,
     HOST_MAC,
     HOST_NAME,
@@ -666,6 +668,65 @@ def create_app(http_port: int = DEFAULT_HTTP_PORT):
             "dataDir": str(DATA_DIR),
             "dbPath": str(DB_PATH) if DB_ENGINE == "sqlite" else "PostgreSQL 16",
             "bootArtifactsPresent": boot_files,
+            "githubRepo": GITHUB_REPO,
+            "releasesUrl": GITHUB_RELEASES_URL,
+        })
+
+    def _parse_semver(tag: str):
+        nums = [int(x) for x in re.findall(r"\d+", (tag or "").lstrip("vV"))[:3]]
+        while len(nums) < 3:
+            nums.append(0)
+        return tuple(nums)
+
+    @app.get("/api/system/check-updates")
+    def check_updates():
+        import urllib.error
+        import urllib.request
+
+        api_url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+        req = urllib.request.Request(
+            api_url,
+            headers={"Accept": "application/vnd.github+json", "User-Agent": f"LabForge/{APP_VERSION}"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                rel = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                return jsonify({
+                    "ok": True,
+                    "currentVersion": APP_VERSION,
+                    "latestVersion": APP_VERSION,
+                    "updateAvailable": False,
+                    "releaseUrl": GITHUB_RELEASES_URL,
+                    "releaseNotes": "No published GitHub release found yet.",
+                    "assets": [],
+                })
+            return jsonify({"ok": False, "currentVersion": APP_VERSION, "releaseUrl": GITHUB_RELEASES_URL, "error": f"GitHub returned HTTP {exc.code}"}), 200
+        except Exception as exc:
+            return jsonify({"ok": False, "offline": True, "currentVersion": APP_VERSION, "releaseUrl": GITHUB_RELEASES_URL, "error": f"Offline or unable to reach GitHub ({exc})"}), 200
+
+        tag = rel.get("tag_name") or APP_VERSION
+        latest_ver = tag.lstrip("vV")
+        avail = _parse_semver(latest_ver) > _parse_semver(APP_VERSION)
+        assets = [
+            {
+                "name": a.get("name"),
+                "sizeBytes": a.get("size", 0),
+                "downloadUrl": a.get("browser_download_url"),
+            }
+            for a in (rel.get("assets") or [])
+        ]
+        return jsonify({
+            "ok": True,
+            "currentVersion": APP_VERSION,
+            "latestVersion": latest_ver,
+            "updateAvailable": avail,
+            "releaseName": rel.get("name") or tag,
+            "releaseNotes": (rel.get("body") or "")[:1200],
+            "publishedAt": rel.get("published_at") or "",
+            "releaseUrl": rel.get("html_url") or GITHUB_RELEASES_URL,
+            "assets": assets,
         })
 
     @app.get("/api/settings")

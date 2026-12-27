@@ -11,6 +11,7 @@ LabForge ships as a classic, high-legibility Windows desktop utility (offline Ed
 - **Classic Desktop Utility UI**
   - Clean light Windows-style **Menu Bar** (`File`, `View`, `Deploy`, `Network`, `Tools`, `Help`), **Icon Toolbar Ribbon**, collapsible **Left Task Pane** (`Tasks` / `Saved Plans` / `Logs`), live bottom **Details Inspector**, attached **Folder Tabs**, and **Status Bar**.
   - Built-in **6-step First-Time Beginner Tour Guide** (auto-opens on first launch, replayable from **Help → Beginner Tour Guide**).
+  - **Check for Updates & About Dialog** (**Updates** ribbon button or **Help → Check for Updates… / About LabForge…**) checks GitHub Releases (`omkarnarveer/LabForge`) cleanly online and degrades gracefully offline.
   - 100% self-contained & offline — zero external CDNs required.
 
 - **Visual Disk & Partition Clone Selector**

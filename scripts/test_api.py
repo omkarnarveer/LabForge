@@ -156,6 +156,10 @@ def run_tests():
         assert client.post("/api/jobs/wipe/execute", json={"labId": lab_id, "challengeToken": tok, "acknowledged": False, "targetIds": ["PC-01"]}).status_code == 403
         assert client.post("/api/jobs/wipe/execute", json={"labId": lab_id, "challengeToken": tok, "acknowledged": True, "wipeMethod": "FAST_WIPEFS", "targetIds": ["PC-01"], "wolAuto": False}).status_code == 201
 
+        # 10. Check for Updates API contract (works cleanly online or offline)
+        upd = client.get("/api/system/check-updates")
+        assert upd.status_code == 200 and upd.get_json()["currentVersion"] == "1.0.0"
+
         assert client.delete(f"/api/software/{sw_id}").status_code == 200
         assert client.delete(f"/api/images/{img_id}").status_code == 200
         assert client.post("/api/auth/disable").status_code == 200

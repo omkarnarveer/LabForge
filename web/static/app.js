@@ -666,6 +666,70 @@ function openTour(i = 0) {
   document.getElementById('tn').onclick = () => i < TOUR_STEPS.length - 1 ? openTour(i + 1) : end();
 }
 
+function openAboutModal() {
+  const m = document.getElementById('modal-overlay'), box = document.getElementById('modal-box'); box.className = 'dlg-box';
+  const info = state.sysInfo || {};
+  const repoUrl = info.releasesUrl || 'https://github.com/omkarnarveer/LabForge/releases';
+  box.innerHTML = `<div class="modal-head"><strong>About LabForge</strong><button class="btn btn-ghost btn-sm" id="ab-x">${ic('x', 13)}</button></div>
+    <div class="modal-body">
+      <div class="row-flex" style="gap:12px">
+        <img src="/static/labforge-logo.png" alt="LabForge" style="width:52px;height:52px;border:1px solid #c5cbd4" />
+        <div>
+          <div style="font-size:15px;font-weight:700">LabForge v${esc(info.version || '1.0.0')}</div>
+          <div class="muted">Computer Lab OS Deployment &amp; Disk Cloning Suite</div>
+          <div class="muted">Edition: <strong>${esc(info.edition || 'portable')}</strong> • DB: <strong>${esc((info.dbEngine || 'sqlite').toUpperCase())}</strong></div>
+        </div>
+      </div>
+      <div class="soft details-kv" style="grid-template-columns:100px 1fr">
+        <div class="k">Master Host:</div><div class="v">${esc(info.hostName || '—')} (${esc(info.hostIp || '—')})</div>
+        <div class="k">Master MAC:</div><div class="v">${esc(info.hostMac || '—')}</div>
+        <div class="k">Data Folder:</div><div class="v">${esc(info.dataDir || '—')}</div>
+        <div class="k">License:</div><div class="v">MIT License — © 2026 Omkar Narveer</div>
+        <div class="k">Repository:</div><div class="v"><a class="link-btn" style="padding:0" href="${esc(repoUrl)}" target="_blank" rel="noopener">github.com/omkarnarveer/LabForge</a></div>
+      </div>
+      <div class="daemon-row" style="border-top:1px solid #d5dbe4;padding-top:10px">
+        <button class="btn btn-primary" id="ab-upd">${ic('rotateCw', 13)} Check for Updates…</button>
+        <button class="btn" id="ab-ok">Close</button>
+      </div>
+    </div>`;
+  m.classList.remove('hidden');
+  document.getElementById('ab-x').onclick = () => m.classList.add('hidden');
+  document.getElementById('ab-ok').onclick = () => m.classList.add('hidden');
+  document.getElementById('ab-upd').onclick = () => checkForUpdatesModal();
+}
+
+async function checkForUpdatesModal() {
+  const m = document.getElementById('modal-overlay'), box = document.getElementById('modal-box'); box.className = 'dlg-box';
+  box.innerHTML = `<div class="modal-head"><strong>Check for Updates</strong><button class="btn btn-ghost btn-sm" id="up-x">${ic('x', 13)}</button></div>
+    <div class="modal-body" id="up-body"><div class="row-flex">${ic('rotateCw', 16)}<span>Checking GitHub Releases for LabForge updates…</span></div></div>`;
+  m.classList.remove('hidden');
+  document.getElementById('up-x').onclick = () => m.classList.add('hidden');
+  try {
+    const r = await api('/api/system/check-updates');
+    const body = document.getElementById('up-body');
+    if (!body) return;
+    if (!r.ok) {
+      body.innerHTML = `<div class="badge tone-warning" style="padding:8px 10px;white-space:normal">${esc(r.error || 'Could not reach GitHub.')}</div>
+        <div class="muted">Installed version: <strong>v${esc(r.currentVersion || '1.0.0')}</strong>. On offline/air-gapped labs, download updates manually from GitHub Releases.</div>
+        <div class="daemon-row"><a class="link-btn" href="${esc(r.releaseUrl)}" target="_blank" rel="noopener">Open Releases Page</a><button class="btn" id="up-c">Close</button></div>`;
+    } else if (r.updateAvailable) {
+      const assetsHtml = (r.assets || []).map(a => `<div class="daemon-row" style="border-top:1px solid #e2e6ec;padding-top:5px"><span>${esc(a.name)} <span class="muted">(${fmtShort(a.sizeBytes)})</span></span><a class="link-btn" href="${esc(a.downloadUrl)}" target="_blank" rel="noopener">Download</a></div>`).join('');
+      body.innerHTML = `<div class="badge tone-success" style="padding:8px 10px">Update Available: <strong>v${esc(r.latestVersion)}</strong> (current: v${esc(r.currentVersion)})</div>
+        ${r.releaseNotes ? `<pre class="code" style="max-height:130px;overflow:auto">${esc(r.releaseNotes)}</pre>` : ''}
+        ${assetsHtml ? `<div class="soft">${assetsHtml}</div>` : ''}
+        <div class="daemon-row"><a class="btn btn-primary" href="${esc(r.releaseUrl)}" target="_blank" rel="noopener">Open Download Page</a><button class="btn" id="up-c">Close</button></div>`;
+    } else {
+      body.innerHTML = `<div class="badge tone-success" style="padding:8px 10px">You are running the latest version: <strong>v${esc(r.currentVersion)}</strong></div>
+        <div class="muted">Checked GitHub Releases for <code>omkarnarveer/LabForge</code>${r.publishedAt ? ` (latest published ${esc(r.publishedAt.slice(0, 10))})` : ''}.</div>
+        <div class="daemon-row"><a class="link-btn" href="${esc(r.releaseUrl)}" target="_blank" rel="noopener">View All Releases</a><button class="btn" id="up-c">Close</button></div>`;
+    }
+    document.getElementById('up-c').onclick = () => m.classList.add('hidden');
+  } catch (err) {
+    const body = document.getElementById('up-body');
+    if (body) body.innerHTML = `<div class="badge tone-error">${esc(err.message)}</div>`;
+  }
+}
+
 function openLoginModal() {
   const m = document.getElementById('modal-overlay'), box = document.getElementById('modal-box'); box.className = 'dlg-box';
   box.innerHTML = `<div class="modal-head"><strong>Sign in to LabForge</strong></div><form id="fl" class="modal-body"><input class="input w-full" name="username" value="admin" required/><input class="input w-full" type="password" name="password" placeholder="Password" required/><button type="submit" class="btn btn-primary">Sign In</button></form>`;
@@ -681,7 +745,7 @@ function setupMenus() {
     deploy: [['Open Setup Wizard', () => switchTab('wizard')], ['Select Windows OS Partitions', selectWindowsOsPartitions], ['Guarded Lab Wipe', () => { state.wizard.mode='WIPE'; switchTab('wizard'); }]],
     network: [['Scan LAN / Wi-Fi Now', triggerRealScan], ['PXE Services & Firewall', () => switchTab('services')]],
     tools: [['Wi-Fi Bootable USB Builder', openWifiUsbModal], ['Settings & Auth', () => switchTab('settings')]],
-    help: [['Beginner Tour Guide', () => openTour(0)], ['About LabForge', () => toast(`LabForge v${state.sysInfo?.version||'1.0'} — Real Network & Disk Deployment Suite`)]]
+    help: [['Beginner Tour Guide', () => openTour(0)], ['Check for Updates…', checkForUpdatesModal], ['About LabForge…', openAboutModal]]
   };
   document.querySelectorAll('[data-menu]').forEach(btn => btn.onclick = e => {
     e.stopPropagation();
@@ -710,6 +774,7 @@ async function boot() {
   document.getElementById('rib-deploy').onclick = () => switchTab('wizard');
   document.getElementById('rib-usb').onclick = openWifiUsbModal;
   document.getElementById('rib-defaults').onclick = () => switchTab('settings');
+  document.getElementById('rib-updates').onclick = checkForUpdatesModal;
   document.getElementById('rib-admin').onclick = () => switchTab('services');
   document.getElementById('rib-help').onclick = () => openTour(0);
   document.getElementById('modal-overlay').onclick = e => { if (e.target.id === 'modal-overlay' && state.tourStep === null) { state.cloneDlg = null; document.getElementById('modal-box').className = 'dlg-box'; e.target.classList.add('hidden'); } };
