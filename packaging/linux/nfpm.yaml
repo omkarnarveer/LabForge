@@ -1,0 +1,23 @@
+name: labforge
+arch: amd64
+platform: linux
+version: 1.0.0
+release: 1
+maintainer: LabForge Team
+description: Centralized computer lab OS deployment, cloning, dual-boot & wipe platform
+homepage: https://github.com/labforge/labforge
+depends:
+  - python3
+contents:
+  - src: ./dist/LabForge-linux-x64
+    dst: /opt/labforge/LabForge
+    file_info:
+      mode: 0755
+  - src: ./assets/labforge-256.png
+    dst: /usr/share/pixmaps/labforge.png
+  - src: ./packaging/linux/labforge.service
+    dst: /lib/systemd/system/labforge.service
+  - dst: /var/lib/labforge
+    type: dir
+    file_info:
+      mode: 0750

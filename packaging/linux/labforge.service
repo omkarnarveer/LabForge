@@ -1,0 +1,18 @@
+[Unit]
+Description=LabForge Computer Lab OS Deployment Control Plane
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/labforge
+Environment="LABFORGE_DATA_DIR=/var/lib/labforge"
+Environment="LABFORGE_PORT=8080"
+ExecStart=/opt/labforge/LabForge --service
+Restart=on-failure
+RestartSec=5
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LabForge v1.0 — Computer Lab Deployment &amp; Disk Cloning Utility</title>
+  <link rel="icon" type="image/png" href="/static/favicon.png" />
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <div class="win-app">
+    <!-- Classic Top Menu Bar -->
+    <div class="menubar" role="menubar">
+      <button class="menu-btn" data-menu="file">File</button>
+      <button class="menu-btn" data-menu="view">View</button>
+      <button class="menu-btn" data-menu="deploy">Deploy</button>
+      <button class="menu-btn" data-menu="network">Network</button>
+      <button class="menu-btn" data-menu="tools">Tools</button>
+      <button class="menu-btn" data-menu="help">Help</button>
+    </div>
+
+    <!-- Compact Desktop Icon Ribbon -->
+    <div class="ribbon">
+      <button class="rib-btn" id="rib-scan" title="Scan LAN / Wi-Fi for real devices">
+        <span class="rib-ic" data-icon="radar"></span><span>Scan LAN</span>
+      </button>
+      <button class="rib-btn" id="rib-iso" title="Select local ISO or clone image">
+        <span class="rib-ic" data-icon="hardDrive"></span><span>Select ISO</span>
+      </button>
+      <button class="rib-btn" id="rib-deploy" title="Open deployment setup wizard">
+        <span class="rib-ic" data-icon="layers"></span><span>Deploy</span>
+      </button>
+      <button class="rib-btn" id="rib-usb" title="Wi-Fi bootable USB builder">
+        <span class="rib-ic" data-icon="disc"></span><span>Boot Media</span>
+      </button>
+      <div class="rib-sep"></div>
+      <button class="rib-btn" id="rib-defaults" title="Settings & Authentication">
+        <span class="rib-ic" data-icon="settings"></span><span>Defaults</span>
+      </button>
+      <button class="rib-btn" id="rib-admin" title="Network boot services & firewall">
+        <span class="rib-ic" data-icon="shield"></span><span>Services</span>
+      </button>
+      <button class="rib-btn" id="rib-help" title="First-time beginner guide">
+        <span class="rib-ic" data-icon="helpCircle"></span><span>Help</span>
+      </button>
+    </div>
+
+    <!-- Main Split Frame: Left Task Pane + Right Tabbed Workspace -->
+    <div class="workspace">
+      <aside class="task-pane">
+        <div class="pane-tabs">
+          <button class="pane-tab active" data-ptab="tasks">Tasks</button>
+          <button class="pane-tab" data-ptab="plans">Saved Plans</button>
+          <button class="pane-tab" data-ptab="logs">Logs</button>
+        </div>
+        <div id="task-pane-body" class="task-pane-body"></div>
+        <div id="details-pane" class="details-pane"></div>
+      </aside>
+
+      <section class="main-pane">
+        <div class="folder-tabs" id="main-tabs"></div>
+        <div class="tab-frame">
+          <main id="main-content" class="tab-content"></main>
+        </div>
+      </section>
+    </div>
+
+    <!-- Classic Desktop Status Bar -->
+    <footer class="statusbar">
+      <span id="sb-host">Master: Loading…</span>
+      <span class="sb-sep"></span>
+      <span id="sb-net">Devices: 0 Online</span>
+      <span class="sb-sep"></span>
+      <span id="sb-locks">Locks: 0</span>
+      <span class="sb-sep"></span>
+      <span id="sb-db">DB: SQLite WAL</span>
+      <span class="sb-spacer"></span>
+      <span id="sb-ed">LabForge v1.0</span>
+    </footer>
+  </div>
+
+  <!-- Popover Dropdown for Menu Bar -->
+  <div id="menu-dropdown" class="menu-dropdown hidden"></div>
+
+  <!-- Native-styled Modal Dialog -->
+  <div id="modal-overlay" class="dlg-overlay hidden">
+    <div id="modal-box" class="dlg-box"></div>
+  </div>
+
+  <!-- Device / Log Side Inspector (when needed) -->
+  <div id="drawer-overlay" class="dlg-overlay hidden">
+    <div id="drawer-panel" class="dlg-box" style="max-width:560px"></div>
+  </div>
+
+  <div id="toast-root" class="toast-root"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

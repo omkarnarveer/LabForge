@@ -1,0 +1,36 @@
+# LabForge Enterprise Server — Control Plane + PostgreSQL 16
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: labforge
+      POSTGRES_USER: labforge
+      POSTGRES_PASSWORD: ${LABFORGE_PG_PASS:-ChangeMeLabForge16}
+    volumes:
+      - labforge_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U labforge"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  labforge:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.server
+    restart: unless-stopped
+    network_mode: host   # Required for ProxyDHCP/TFTP/WoL/Multicast broadcast on LAN
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      LABFORGE_DATA_DIR: /var/lib/labforge
+      LABFORGE_DB_URL: postgresql://labforge:${LABFORGE_PG_PASS:-ChangeMeLabForge16}@127.0.0.1:5432/labforge
+      LABFORGE_PORT: "8080"
+    volumes:
+      - labforge_storage:/var/lib/labforge
+
+volumes:
+  labforge_pgdata:
+  labforge_storage:

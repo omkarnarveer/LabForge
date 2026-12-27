@@ -1,0 +1,27 @@
+# LabForge RAM-Resident Linux Agent Builder (Buildroot / Alpine Blueprint)
+# Run on Linux or Docker Desktop to build vmlinuz + initramfs-labforge.img
+FROM alpine:3.20
+
+RUN apk add --no-cache \
+    python3 \
+    partclone \
+    zstd \
+    e2fsprogs \
+    e2fsprogs-extra \
+    ntfs-3g \
+    ntfs-3g-progs \
+    sgdisk \
+    efibootmgr \
+    grub-efi \
+    nvme-cli \
+    dmidecode \
+    pciutils \
+    wpa_supplicant \
+    iw \
+    curl \
+    squashfs-tools
+
+COPY agent/labforge_agent.py /opt/labforge/labforge_agent.py
+RUN chmod +x /opt/labforge/labforge_agent.py
+
+ENTRYPOINT ["python3", "/opt/labforge/labforge_agent.py"]

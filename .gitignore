@@ -1,0 +1,27 @@
+# Build outputs & compiled binaries (publish dist/* as GitHub Release assets)
+build/
+dist/
+*.spec
+
+# Runtime local data, SQLite databases, uploaded images & secrets
+data/
+**/data/
+*.db
+*.db-wal
+*.db-shm
+.secret_key
+*.log
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

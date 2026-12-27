@@ -1,0 +1,21 @@
+<!-- LabForge v1.0 WiX Toolset v4 MSI (Active Directory GPO silent rollout) -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="LabForge" Manufacturer="LabForge" Version="1.0.0.0" UpgradeCode="8F4C7F1A-6B0D-4A21-A42D-4948D001C100">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of LabForge is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="LabForgeIcon" SourceFile="..\..\assets\labforge.ico" />
+    <Property Id="ARPPRODUCTICON" Value="LabForgeIcon" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="LabForge">
+        <Component Id="MainExecutable" Guid="*">
+          <File Source="..\..\dist\LabForge-Portable-v1.0-win-x64.exe" Name="LabForge.exe" KeyPath="yes" />
+          <File Source="..\..\dist\LabForge-Tray.exe" Name="LabForge-Tray.exe" />
+          <File Source="..\..\assets\labforge.ico" Name="labforge.ico" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="ProductFeature" Title="LabForge Control Plane" Level="1">
+      <ComponentRef Id="MainExecutable" />
+    </Feature>
+  </Package>
+</Wix>

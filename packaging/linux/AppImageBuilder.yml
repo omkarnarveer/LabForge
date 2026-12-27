@@ -1,0 +1,15 @@
+version: 1
+AppDir:
+  path: ./build/AppDir
+  app_info:
+    id: com.labforge.app
+    name: LabForge
+    icon: labforge
+    version: 1.0.0
+    exec: opt/labforge/LabForge
+  runtime:
+    env:
+      LABFORGE_DATA_DIR: "$APPDIR/../data"
+AppImage:
+  arch: x86_64
+  file_name: dist/LabForge-v1.0-x86_64.AppImage
